@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Pasmo • What does Maya see?</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;background:#0e1014;color:#f7f6f0;font:26px/1.35 "Segoe UI",sans-serif;--g:#d6fb59;--r:#ff885d;--m:#afb3bf;--line:#393b42}main{width:1600px;margin:auto;padding:43px 74px}header,.row,.foot{display:flex;justify-content:space-between;align-items:center}header{border-bottom:1px solid var(--line);padding-bottom:30px;font-weight:650;font-size:30px}a{text-decoration:none;color:inherit}span{color:var(--g)}.mono,small{font:24px/1.35 Consolas,monospace;color:var(--m)}.panes{display:grid;grid-template-columns:550px 1fr;gap:85px;margin:53px 0 42px}.client{background:#1b1d22;border:2px solid #3a3b46;border-radius:32px;overflow:hidden;height:558px}.top{background:linear-gradient(112deg,#ffb355,#ff7140 65%,#ff835c);height:150px;padding:24px 34px;color:#190f09;font-size:32px}.top strong{font:66px/.9 Impact,sans-serif;letter-spacing:1px}.top .mono{color:#2c160e;font-weight:700}.inner{padding:30px 34px}.inner .row{font-size:30px;margin-bottom:24px}.talk{border-top:1px solid #46474c;padding-top:24px;height:176px}.talk strong{font-size:39px;letter-spacing:-.7px}.talk p{color:#c3c6cf;margin-top:8px;font-size:25px}button{border:0;background:var(--g);border-radius:11px;font:650 26px 'Segoe UI';padding:16px 21px;color:#161912;cursor:pointer}button:disabled{background:#35373c;color:#b1bac8;cursor:default}button:active{transform:translateY(3px)}button:hover:not(:disabled){filter:brightness(1.12)}#purchase{width:100%;margin-top:16px}.server{padding-top:6px}.server h2{margin:10px 0 24px;font-size:41px;letter-spacing:-1px}.db{border-top:2px solid #494c56;border-bottom:1px solid #494c56;margin-bottom:39px}.cells{display:grid;grid-template-columns:1fr 1fr 1fr .9fr;font:30px/1.25 Consolas,monospace;margin:20px 0}.cells:first-child{color:#a7afbe;font-size:23px}#data{height:61px;font-weight:650;font-size:35px}.red{color:var(--r)}.log{margin-top:24px;font-size:27px;line-height:1.75}.foot{border-top:1px solid var(--line);padding-top:23px}.foot button{background:#282b32;color:#e1e2eb;font-size:23px;border:1px solid #4a4b54}.foot button.on{background:#344020;color:var(--g);border-color:#819658}#status{max-width:620px}.server .cap{color:#bfc2c9}.line{display:flex;justify-content:space-between}.number{font:38px Consolas;color:var(--g)}
+</style>
+<main><header><a href="/"><span>▰</span> pasmo &nbsp;/&nbsp; tickets</a><div id="heading"></div><small>BYTEGUTS &nbsp; / &nbsp; LAB</small></header>
+<div class="panes"><div class="client"><div class="top"><div class="row"><strong>DAWN</strong><b>SEP 18</b></div><div class="mono">North Hall &nbsp; / &nbsp; 20:00</div></div><div class="inner"><div class="row"><b>Maya</b><b>Seat B12</b><small>PLN 149</small></div><div class="talk" id="talk"></div><button id="purchase" onclick="buy()">Buy ticket</button></div></div>
+<div class="server"><div class="mono">OPERATOR VIEW</div><h2>PostgreSQL &nbsp; / &nbsp; tickets</h2><div class="db"><div class="cells"><div>Ticket</div><div>Buyer</div><div>Seat</div><div>Rows</div></div><div class="cells" id="data"></div></div>
+<div class="mono">SERVERS &nbsp; → &nbsp; HTTP GATEWAY &nbsp; → &nbsp; MAYA</div><div class="log" id="log"></div></div></div>
+<div class="foot"><div><button id="plain" onclick="start('unique')">UNIQUE only</button> <button id="replay" onclick="start('replay')">UNIQUE + request key</button> <button id="reset" onclick="start(mode)">New run ↻</button></div><div class="mono" id="status"></div></div></main>
+<script>
+const $=i=>document.getElementById(i);function fit(){document.querySelector('main').style.zoom=Math.min(innerWidth/1600,innerHeight/900)}onresize=fit;fit()
+let mode,op,eventNo,attempts=0
+async function api(url,x){let r=await fetch('/'+url,x?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}:{});return {...await r.json(),status:r.status}}
+function msg(a,b,c=''){ $('talk').innerHTML='<strong class="'+c+'">'+a+'</strong><p>'+b+'</p>'}
+function disable(v){for(let b of document.querySelectorAll('button'))b.disabled=v}
+function fmt(n){return '#'+String(n).padStart(4,'0')}
+async function show(){
+ let s=await api('state');let rows=s.tickets
+ $('data').innerHTML=rows.length?'<span>'+fmt(rows[0][0])+'</span><div>'+String(rows[0][1]).replaceAll('<','&lt;')+'</div><div>B12</div><div>'+rows.length+'</div>':'<div>—</div><div>—</div><div>—</div><div>0</div>'
+ $('log').innerHTML=s.results.slice(-2).map(x=>'<div class="line"><b>Server '+(x.node==='A'?'A':'B')+' &nbsp; '+x.status+' '+(x.ticket?fmt(x.ticket):'')+'</b>'+(x.drop?'<span class="red">Connection closed</span>':'<span>Response received</span>')+'</div>').join('')||'<div class="cap">No requests yet</div>'
+}
+async function start(m){
+ disable(true)
+ let r=await api('start',{count:2,mode:m,paused:false})
+ if(r.status!==200){msg('Another test is running','Go back to sales and release the lock.');return}
+ eventNo=r.event;mode=m;op=m==='replay'?crypto.randomUUID():null;attempts=0
+ $('heading').textContent=op?'Retry with the same key':'Retry without a key'
+ $('plain').className=op?'':'on';$('replay').className=op?'on':''
+ $('status').textContent=op?'Request key  '+op.slice(0,8)+'…':'No request key'
+ msg('Last seat','The gateway will drop the first response after commit.')
+ $('purchase').textContent='Buy ticket';await show();disable(false)
+}
+async function buy(){
+ disable(true);let n=++attempts
+ msg('Waiting…','Processing order')
+ let r
+ try{r=await api('buy',{event:eventNo,buyer:'Maya',op,drop:n===1})}
+ catch{msg('No response','Your purchase may have gone through.','red');$('purchase').textContent='Retry purchase'}
+ if(r){
+  if(r.ticket){msg('Ticket '+fmt(r.ticket),'Maya  ·  B12  ·  HTTP '+r.status);$('purchase').textContent='Ticket recovered ✓'}
+  else{msg('Seat taken','HTTP '+r.status+'   ·   No ticket number','red');$('purchase').textContent='Conflict'}
+ }
+ await show();disable(false);$('purchase').disabled=!!r
+}
+async function init(){
+ disable(true)
+ let s=await api('state')
+ if(s.active || s.paused){
+  $('heading').textContent='Retry lab'
+  msg('Another test is running','Finish the previous test on the sales screen.')
+  return
+ }
+ if(performance.getEntriesByType('navigation')[0]?.type==='reload' || s.tickets.length){
+  mode=s.mode==='replay'?'replay':'unique'
+  $('heading').textContent='Retry lab'
+  msg('Select a mode','A new run clears the previous sale.')
+  $('status').textContent='Starting a run clears the test data'
+  await show();disable(false);$('purchase').disabled=true
+  return
+ }
+ await start('unique')
+}
+init()
+</script></html>

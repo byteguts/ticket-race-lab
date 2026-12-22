@@ -1,0 +1,94 @@
+[
+  {
+    "state": {
+      "event": 2,
+      "mode": "unique",
+      "count": 2,
+      "active": 0,
+      "turn": 2,
+      "paused": false,
+      "waiting": [],
+      "tickets": [
+        [
+          1,
+          "Maya",
+          "B12"
+        ]
+      ],
+      "nodes": {
+        "A": 21320,
+        "B": 44428
+      },
+      "results": [
+        {
+          "node": "A",
+          "buyer": "Maya",
+          "ticket": 1,
+          "pid": 21320,
+          "event": 2,
+          "status": 201,
+          "op": null,
+          "drop": true
+        },
+        {
+          "node": "B",
+          "buyer": "Maya",
+          "ticket": null,
+          "pid": 44428,
+          "event": 2,
+          "status": 409,
+          "op": null,
+          "drop": false
+        }
+      ],
+      "status": 200
+    },
+    "browser_error": "net::ERR_EMPTY_RESPONSE"
+  },
+  {
+    "state": {
+      "event": 3,
+      "mode": "replay",
+      "count": 2,
+      "active": 0,
+      "turn": 2,
+      "paused": false,
+      "waiting": [],
+      "tickets": [
+        [
+          3,
+          "Maya",
+          "B12"
+        ]
+      ],
+      "nodes": {
+        "A": 21320,
+        "B": 44428
+      },
+      "results": [
+        {
+          "node": "A",
+          "buyer": "Maya",
+          "ticket": 3,
+          "pid": 21320,
+          "event": 3,
+          "status": 201,
+          "op": "e864d9f9-9084-432a-a802-db27155b7dad",
+          "drop": true
+        },
+        {
+          "node": "B",
+          "buyer": "Maya",
+          "ticket": 3,
+          "pid": 44428,
+          "event": 3,
+          "status": 200,
+          "op": "e864d9f9-9084-432a-a802-db27155b7dad",
+          "drop": false
+        }
+      ],
+      "status": 200
+    },
+    "browser_error": "net::ERR_EMPTY_RESPONSE"
+  }
+]

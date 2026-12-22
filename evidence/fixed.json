@@ -1,0 +1,43 @@
+{
+  "event": 3,
+  "mode": "unique",
+  "count": 2,
+  "active": 0,
+  "turn": 2,
+  "paused": false,
+  "waiting": [],
+  "tickets": [
+    [
+      4,
+      "Chris",
+      "B12"
+    ]
+  ],
+  "nodes": {
+    "A": 4652,
+    "B": 38960
+  },
+  "results": [
+    {
+      "node": "B",
+      "buyer": "Chris",
+      "ticket": 4,
+      "pid": 38960,
+      "event": 3,
+      "status": 201,
+      "op": null,
+      "drop": false
+    },
+    {
+      "node": "A",
+      "buyer": "Maya",
+      "ticket": null,
+      "pid": 4652,
+      "event": 3,
+      "status": 409,
+      "op": null,
+      "drop": false
+    }
+  ],
+  "status": 200
+}
